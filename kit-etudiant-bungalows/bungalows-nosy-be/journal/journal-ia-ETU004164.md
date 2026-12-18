@@ -19,17 +19,17 @@ Copiez ce modèle sous le nom `journal-ia-ETU` suivi de **votre** numéro, par e
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 0 | *(exemple)* 11h10 | Assistant X, modèle Y | Condition de chevauchement de deux périodes | Modifiée | `<=` remplacé par `<` après le tableau à la main | Tableau de l'énoncé : 4 cas sur 4 | `a1b2c3d` |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| 1 | 14h20 | Assistant IA (DeepSeek) | Calcul des remises sans cumul (R8–R10) | Gardée | Ajout du test d'égalité → longue durée retenue ; `LOWER(TRIM(email))` pour R9 | Exemples C, D, D2, E ; Faly=5, Rakoto=2, inconnu=0, Faly MAJ/espaces=5 | `3b4e808` |
+| 2 | 16h50 | Assistant IA (DeepSeek) | Résolution du conflit de cherry-pick sur `public/index.php` | Modifiée | Conservation de la version (toutes les routes) et suppression des marqueurs | `php -l public/index.php` OK ; test formulaire OK | `7a2e272` |
+
 
 ## Bilan personnel (trois à cinq lignes)
 
-1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré :
-2. Une chose comprise grâce à elle :
-3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle :
+1. Un cas où l'IA s'est trompée, et comment vous l'avez repéré : L'IA avait proposé `<=` pour le chevauchement ; je l'ai repéré avec le tableau fait à la main avant de coder (le cas 10→14 et 14→16 devait donner « pas de chevauchement »).
+2. Une chose comprise grâce à elle : Pourquoi `LOWER(TRIM(email))` est nécessaire pour identifier un client malgré les majuscules et espaces, et pourquoi `depart <= jour` compte les séjours terminés.
+3. Une règle (R1 à R15) que vous savez maintenant expliquer sans elle : R10 — les remises ne se cumulent pas, on applique la plus forte ; en cas d'égalité, la longue durée est retenue. Et R15 — `BEGIN IMMEDIATE` empêche deux clients simultanés d'obtenir le même bungalow.
 
 ## Déclaration
 
-- [ ] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [x] Ce journal est complet : tous les usages de l'IA qui ont influencé mon travail y figurent.
+- [x] Je peux expliquer l'ensemble du code livré.
