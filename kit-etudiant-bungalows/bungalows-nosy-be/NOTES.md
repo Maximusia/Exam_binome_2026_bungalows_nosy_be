@@ -1,7 +1,7 @@
 # Notes du binôme
 
 **Binôme :** TSARANDRO Hasinandrasana Nelly Mariano Maximusia (A) et D'ARVISENET Anjara Yrielle (B)
-**Groupe / classe :**
+**Groupe / classe :** A
 
 ## Répartition du travail
 
@@ -27,6 +27,23 @@ Classes créées dans `src/` et rôle de chacune :
 | `CalculDevis` | Calcule le tarif nuit par nuit, le devis et applique R9 au client. |
 | `ReservationSecurisee` | Vérifie la disponibilité puis insère dans une transaction `BEGIN IMMEDIATE` (R15). |
 | `Annulation` | Calcule la pénalité d'annulation et met à jour la réservation (R13-R14). |
+| 3 | Annulation (R13, R14) | Réservétion sure (R15) |
+
+### Règles de calcul
+
+- La haute saison est déterminée uniquement à partir de la date d'arrivée.
+- En haute saison, les seuils de jours avant l'arrivée sont doublés.
+- La pénalité est calculée sur le montant net du séjour.
+- L'arrondi est effectué à l'ariary le plus proche (arrondi supérieur en cas de moitié).
+- Le remboursement est égal à `max(0, montant versé - pénalité)`.
+- Le reste dû est égal à `max(0, pénalité - montant versé)`.
+
+## Architecture choisie
+
+- `Dates` : validation et manipulation des dates, calcul du nombre de jours entre deux dates.
+- `Tarification` : détermination du coefficient saisonnier de la nuit d'arrivée.
+- `Annulation` : calcul du pourcentage de pénalité, du montant de la pénalité, du remboursement et du reste dû.
+- `Base` : ouverture de la connexion SQLite et initialisation de la base de données.
 
 ## Cas limites repérés (au moins 5)
 
@@ -41,6 +58,11 @@ Classes créées dans `src/` et rôle de chacune :
 | 7 | R12 | Arrivée dans moins de 7 jours | Net entier exigé en acompte | Exemple G : 2 340 000 Ar |
 | 8 | R15 | Deux réservations simultanées | La seconde est refusée | `concurrence.php` |
 
+| 1 | R13 | Annulation 14 jours avant, hors haute saison | Pénalité de 0 % | 0 % obtenu pour 14 jours avant |
+| 2 | R13 | Annulation le jour de l'arrivée | Pénalité de 100 % | 100 % obtenu le jour de l'arrivée |
+| 3 | R13 | Montant de pénalité avec décimale de 0,5 ariary | Arrondi à l'ariary supérieur | 101 × 50 % donne 51 Ar |
+| 4 | R14 | Arrivée en haute saison, annulation 14 jours avant | Pénalité de 30 % | 30 % obtenu à 14 jours en haute saison |
+| 5 | R14 | Séjour traversant le début de la haute saison, mais arrivée hors haute saison | Seuls les jours de l'arrivée déterminent les seuils | 0 % obtenu pour une arrivée le 14 juillet |
 
 ## Table de décision de l'annulation
 
@@ -50,6 +72,7 @@ Classes créées dans `src/` et rôle de chacune :
 | 7 à 13 (14 à 27 en HS) | 30 % | 30 % |
 | 2 à 6 (4 à 13 en HS) | 70 % | 70 % |
 | 0 ou 1 (0 à 3 en HS), ou arrivée dépassée | 100 % | 100 % |
+
 
 ## Réponses aux questions
 
@@ -77,3 +100,8 @@ Cause : condition SQL écrite avec `<=` au lieu de `<`.
 Correction : bornes strictes `arrivee < depart AND depart > arrivee`.
 Vérification : tableau des 4 cas + jeux d'essai Ylang 14→16 (refus) et 16→18 (accepté).
 Leçon : toujours tester les bornes avec un départ le jour d'une arrivée.
+Lors du test d'annulation, la date choisie dans le formulaire n'était pas prise en compte.
+La cause était un champ date caché qui envoyait toujours la date du jour.
+J'ai remplacé ce champ par un champ date modifiable pour chaque réservation.
+La route récupère maintenant la date envoyée par le formulaire.
+Les tests dans le navigateur ont confirmé que les pénalités étaient calculées avec la bonne date.
