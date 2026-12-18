@@ -93,4 +93,45 @@ final class Tarification
 
         return (int) round($prix, 0, PHP_ROUND_HALF_UP);
     }
+
+
+    /**
+     * Retourne le nombre minimal de nuits exigé pour un séjour.
+     *
+     * 5 nuits : au moins une nuit entre le 24 décembre et le 1er janvier inclus.
+     * 3 nuits : sinon, au moins une nuit de haute saison.
+     * 1 nuit : dans les autres cas.
+     */
+    public static function nuitsMinimales(string $arrivee, string $depart): int
+    {
+        $nuits = Dates::nuits($arrivee, $depart);
+
+        foreach ($nuits as $nuit) {
+            $date = Dates::lire($nuit);
+
+            if ($date === null) {
+                throw new \InvalidArgumentException("Date invalide : $nuit");
+            }
+
+            $mois = (int) $date->format('m');
+            $jour = (int) $date->format('d');
+
+            // Période spéciale : du 24 décembre au 1er janvier inclus
+            if (
+                ($mois === 12 && $jour >= 24) ||
+                ($mois === 1 && $jour <= 1)
+            ) {
+                return 5;
+            }
+        }
+
+        foreach ($nuits as $nuit) {
+            if (self::coefficientSaison($nuit) === 150) {
+                return 3;
+            }
+        }
+
+        return 1;
+    }
+
 }
