@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use PDO;
+
 /**
  * R8 à R10 : calcul des remises (longue durée, fidélité) sans cumul.
  */
@@ -62,9 +64,9 @@ final class Remise
      * Le courriel identifie le client (majuscules et espaces autour ignorés).
      * Un séjour terminé est une réservation CONFIRMEE dont le départ est <= date du jour.
      */
-    public static function sejoursTermines(string $email, string $dateDuJour): int
+    public static function sejoursTermines(string $email, string $dateDuJour, ?PDO $connexion = null): int
     {
-        $db = Base::ouvrir();
+        $db = $connexion ?? Base::ouvrir();
         $stmt = $db->prepare(
             "SELECT COUNT(*) FROM reservation
              WHERE LOWER(TRIM(email)) = LOWER(TRIM(:email))

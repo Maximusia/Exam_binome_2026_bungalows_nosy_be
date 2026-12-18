@@ -8,6 +8,9 @@ use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Capacite;
 use Bungalows\Sejour;
+use Bungalows\Disponibilite;
+use Bungalows\CalculDevis;
+use Bungalows\ReservationSecurisee;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -55,68 +58,74 @@ function jourDuFormulaire(): string
 
 Flight::route('GET /', fn () => page());
 
-// À AJOUTER PAR VOUS (voir tp-etudiant.md) :
-//   POST /devis          calcule et affiche le devis, ou les refus
+/** Validation commune : R1, R3, R4, puis R7-R12 et éventuellement R2. */
+function evaluerDemande(array $s, string $jour, PDO $db, bool $verifierDisponibilite): array
+{
+    $erreurs = Dates::validerSejour($s['arrivee'], $s['depart'], $jour);
+    if ($erreurs !== []) {
+        return ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false];
+    }
+
+    $stmt = $db->prepare('SELECT capacite FROM bungalow WHERE id = :id');
+    $stmt->execute([':id' => $s['id_bungalow']]);
+    $capacite = $stmt->fetchColumn();
+    if ($capacite === false) {
+        return ['erreurs' => ["Le bungalow sélectionné n'existe pas."], 'lignes' => [], 'detail' => [], 'reservable' => false];
+    }
+
+    $erreurs = array_merge(
+        Capacite::valider($s['adultes'], $s['enfants'], (int) $capacite),
+        Sejour::valider($s['arrivee'], $s['depart'], $s['adultes'])
+    );
+    if ($erreurs !== []) {
+        return ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false];
+    }
+
+    $resultat = CalculDevis::calculer($db, $s, $jour);
+    if (!$verifierDisponibilite) {
+        return $resultat;
+    }
+
+    $indisponibilite = Disponibilite::estIndisponible(
+        $s['id_bungalow'], $s['arrivee'], $s['depart'], null, $db
+    );
+    if ($indisponibilite !== null) {
+        $resultat['erreurs'][] = $indisponibilite;
+        $resultat['reservable'] = false;
+    }
+    return $resultat;
+}
+
 Flight::route('POST /devis', function () {
-        $s = demande();
-        $jour = jourDuFormulaire();
-
-        // Vérification des règles R1
-        $erreurs = Dates::validerSejour(
-            $s['arrivee'],
-            $s['depart'],
-            $jour
-        );
-
-        // Récupérer la capacité du bungalow sélectionné
-        $db = Base::ouvrir();
-
-        $requete = $db->prepare(
-            'SELECT capacite FROM bungalow WHERE id = :id'
-        );
-
-        $requete->execute(['id' => $s['id_bungalow']]);
-        
-        $capacite = $requete->fetchColumn();
-
-        // Vérification de l'éxistance du bungalow
-        if ($capacite === false) {
-            $erreurs[] = "Le bungalow sélectionné n'existe pas.";
-        } else {
-            // Vérification de la règle R3
-            $erreurs = array_merge(
-                $erreurs,
-                Capacite::valider(
-                    $s['adultes'],
-                    $s['enfants'],
-                    (int) $capacite
-                )
-            );
-        }
-
-        // vérification de la règle R4
-        $erreurs = array_merge(
-            $erreurs,
-            Sejour::valider(
-                $s['arrivee'],
-                $s['depart'],
-                $s['adultes']
-            )
-        );
-
-        // Affichage du résultat de validation
-        page([
-            'saisie' => $s,
-            'jour' => $jour,
-            'resultat' => [
-                'erreurs' => $erreurs,
-                'lignes' => [],
-                'detail' => [],
-                'reservable' => false,
-            ],
-        ]);
+    $s = demande();
+    $jour = jourDuFormulaire();
+    $resultat = evaluerDemande($s, $jour, Base::ouvrir(), true);
+    page(['saisie' => $s, 'jour' => $jour, 'resultat' => $resultat]);
 });
-//   POST /reserver       enregistre la réservation
-//   POST /annuler/@id    annule une réservation
+
+Flight::route('POST /reserver', function () {
+    $s = demande();
+    $jour = jourDuFormulaire();
+    $db = Base::ouvrir();
+
+    // On refait validation et calcul côté serveur. La disponibilité est
+    // vérifiée seulement après BEGIN IMMEDIATE dans ReservationSecurisee.
+    $resultat = evaluerDemande($s, $jour, $db, false);
+    if ($resultat['erreurs'] !== [] || empty($resultat['reservable'])) {
+        page(['saisie' => $s, 'jour' => $jour, 'resultat' => $resultat]);
+        return;
+    }
+
+    try {
+        $id = ReservationSecurisee::enregistrer($db, $s, $resultat['montants'], $jour);
+        page(['jour' => $jour, 'message' => ['type' => 'ok', 'texte' => "Réservation n°{$id} confirmée. L'acompte a été enregistré comme versé."]]);
+    } catch (Throwable $e) {
+        $resultat['erreurs'][] = $e->getMessage();
+        $resultat['reservable'] = false;
+        page(['saisie' => $s, 'jour' => $jour, 'resultat' => $resultat]);
+    }
+});
+
+//   POST /annuler/@id    annule une réservation (R13-R14)
 
 Flight::start();
