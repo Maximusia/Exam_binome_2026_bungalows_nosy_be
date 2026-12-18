@@ -10,9 +10,10 @@
 |---|---|---|---|---|---|---|
 | 1 | 18/12 12h25 | 1 | Validation des dates (R1) | `cf5b33f` | Départ = arrivée : refus | `2027-2-5` acceptée à tort, lecture stricte du format |
 | 2 | 18/12 13h05 | 1 | Contrôle de capacité et d'adulte (R3) | `bd4d1fb` | Ylang 2 / 2 enfants : refus | J'ai ajouté try catch pour éviter le problème du serveur |
-| 3 | 18/12 12h05 | 1 | Route `POST /devis`, affichage des refus | `2a6b9c0` | 15 essais du niveau 1 | Tous réussis sauf la date invalide, testée avec `curl` |
-| 4 | 18/12 12h20 | 2 | Saison de chaque nuit (R5) | `e90d41b` | 1er mai, 14 juillet, 15 décembre | Haute saison de fin d'année : `ou`, pas `et` |
-| 5 | 18/12 12h50 | 2 | Prix d'une nuit, week-end, arrondi entier (R6) | `18f7a5d` | Vanille vendredi 5 février : 216 000 | Calcul en entiers, plus de `float` |
+| 3 | 18/12 13h27 | 1 | Contrôle de capacité et d'adulte (R4) | `6cdeb11` | Ylang 2 / 2 enfants : refus | Aucune |
+| 4 | 18/12 12h05 | 1 | Route `POST /devis`, affichage des refus | `2a6b9c0` | 15 essais du niveau 1 | Tous réussis sauf la date invalide, testée avec `curl` |
+| 5 | 18/12 12h20 | 2 | Saison de chaque nuit (R5) | `e90d41b` | 1er mai, 14 juillet, 15 décembre | Haute saison de fin d'année : `ou`, pas `et` |
+| 6 | 18/12 12h50 | 2 | Prix d'une nuit, week-end, arrondi entier (R6) | `18f7a5d` | Vanille vendredi 5 février : 216 000 | Calcul en entiers, plus de `float` |
 
 ## Relectures croisées
 
