@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Dates;
+use Bungalows\Capacite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -56,27 +57,58 @@ Flight::route('GET /', fn () => page());
 // À AJOUTER PAR VOUS (voir tp-etudiant.md) :
 //   POST /devis          calcule et affiche le devis, ou les refus
 Flight::route('POST /devis', function () {
-    $s = demande();
-    $jour = jourDuFormulaire();
+    try {
+        $s = demande();
+        $jour = jourDuFormulaire();
 
-    // Vérification des règles R1
-    $erreurs = Dates::validerSejour(
-        $s['arrivee'],
-        $s['depart'],
-        $jour
-    );
+        // Vérification des règles R1
+        $erreurs = Dates::validerSejour(
+            $s['arrivee'],
+            $s['depart'],
+            $jour
+        );
 
-    // Affichage du résultat de validation
-    page([
-        'saisie' => $s,
-        'jour' => $jour,
-        'resultat' => [
-            'erreurs' => $erreurs,
-            'lignes' => [],
-            'detail' => [],
-            'reservable' => false,
-        ],
-    ]);
+        // Récu^pérer la capacité du bungalow sélectionné
+        $db = Base::ouvrir();
+
+        $requete = $db->prepare(
+            'SELECT capacite FROM bungalow WHERE id = :id'
+        );
+
+        $requete->execute(['id' => $s['id_bungalow']]);
+        
+        $capacite = $requete->fetchColumn();
+
+        // Vérification de l'éxistance du bungalow
+        if ($capacite === false) {
+            $erreurs[] = "Le bungalow sélectionné n'existe pas.";
+        } else {
+            // Vérification de la règle R3
+            $erreurs = array_merge(
+                $erreurs,
+                Capacite::valider(
+                    $s['adultes'],
+                    $s['enfants'],
+                    (int) $capacite
+                )
+            );
+        }
+
+        // Affichage du résultat de validation
+        page([
+            'saisie' => $s,
+            'jour' => $jour,
+            'resultat' => [
+                'erreurs' => $erreurs,
+                'lignes' => [],
+                'detail' => [],
+                'reservable' => false,
+            ],
+        ]);
+    } catch (\Throwable $e) {
+        error_log((string) $e);
+        throw $e;
+    }
 });
 //   POST /reserver       enregistre la réservation
 //   POST /annuler/@id    annule une réservation
