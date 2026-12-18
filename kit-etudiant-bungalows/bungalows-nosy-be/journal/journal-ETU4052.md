@@ -19,13 +19,12 @@
 
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
-| 1 | `b73c0d8` | La requête compte deux fois les fermetures qui touchent une réservation | `7d8e3f4` |
-| 2 | `3b5a8f1` | Le pourcentage de fidélité est écrit en dur à deux endroits | `f6e07c3` |
+| 1 | `5fc0187` | LA méthode Disponibilite::estIndisponible() est correctement écrite, mais elle n'est pas intégrée dans la route /devis. | En attente |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | `2a6b9c0` |
+| 1 | `niveau-1` | `261825a` |
 | 2 | | |
 | 3 | | |
