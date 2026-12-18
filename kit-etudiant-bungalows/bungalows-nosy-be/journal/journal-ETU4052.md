@@ -14,6 +14,7 @@
 | 4 | 18/12 14h22 | 2 | Saison de chaque nuit (R5) | `17ddd3c` | 1er mai, 14 juillet, 15 décembre | Haute saison de fin d'année : `ou`, pas `et` |
 | 5 | 18/12 14h36 | 2 | Prix d'une nuit, week-end, arrondi entier (R6) | `b1ca0d3` | Vanille vendredi 5 février : 216 000 | Calcul en entiers, plus de `float` |
 | 6 | 18/12 14h46 | 2 | Durée minimal d'une séjour selon la saison (R7) | `67d4fd9` | Vanille vendredi 5 février : 216 000 | Si le séjour de la personne inclu le 2 janvier, il est refus s'il ne respect pas la durée minimal de séjour demandé |
+| 7 | 18/12 15h55 | 3 | Pénalité d'annulation (R13) | `a4ee13e` |  | Réservation n°3, 4, 5, 6 |
 
 ## Relectures croisées
 
