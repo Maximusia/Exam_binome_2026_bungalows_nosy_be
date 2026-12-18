@@ -12,7 +12,7 @@
 | 2 | 18/12 13h05 | 1 | Contrôle de capacité et d'adulte (R3) | `bd4d1fb` | Ylang 2 / 2 enfants : refus | J'ai ajouté try catch pour éviter le problème du serveur |
 | 3 | 18/12 13h27 | 1 | Contrôle de capacité et d'adulte (R4) | `6cdeb11` | Ylang 2 / 2 enfants : refus | Aucune |
 | 4 | 18/12 14h22 | 2 | Saison de chaque nuit (R5) | `17ddd3c` | 1er mai, 14 juillet, 15 décembre | Haute saison de fin d'année : `ou`, pas `et` |
-| 5 | 18/12 h | 2 | Prix d'une nuit, week-end, arrondi entier (R6) | `` | Vanille vendredi 5 février : 216 000 | Calcul en entiers, plus de `float` |
+| 5 | 18/12 14h36 | 2 | Prix d'une nuit, week-end, arrondi entier (R6) | `b1ca0d3` | Vanille vendredi 5 février : 216 000 | Calcul en entiers, plus de `float` |
 
 ## Relectures croisées
 
