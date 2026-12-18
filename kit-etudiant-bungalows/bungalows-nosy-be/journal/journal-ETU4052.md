@@ -20,6 +20,8 @@
 | Niveau | Hash relu | Remarque faite à l'autre | Suite donnée (hash) |
 |---|---|---|---|
 | 1 | `5fc0187` | LA méthode Disponibilite::estIndisponible() est correctement écrite, mais elle n'est pas intégrée dans la route /devis. | En attente |
+| 2 | `3b4e808` | Les calculs R8 à R10 passent les tests réalisés. Toutefois, l'intégration dans la route POST /devis n'a pas été trouvée. | En attente |
+| 2 | `d9c8c94` | Les calculs R11 et R12 passent les 7 tests réalisés. Quelques validations des valeurs et des dates pourraient être renforcées. | En attente |
 
 ## Étiquettes de fin de niveau posées par moi
 
