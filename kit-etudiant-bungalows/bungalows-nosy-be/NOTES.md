@@ -26,30 +26,18 @@ Classes créées dans `src/` et rôle de chacune :
 | `Paiement` | Calcule la taxe de séjour et l'acompte (R11-R12). |
 | `CalculDevis` | Calcule le tarif nuit par nuit, le devis et applique R9 au client. |
 | `ReservationSecurisee` | Vérifie la disponibilité puis insère dans une transaction `BEGIN IMMEDIATE` (R15). |
-| `Annulation` | Calcule la pénalité d'annulation et met à jour la réservation (R13-R14). |
 
 ## Cas limites repérés (au moins 5)
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | R2 | Départ le jour J et arrivée le jour J | Pas de chevauchement (bornes strictes `<` et `>`) | Ylang 14→16 janvier (refus) et 16→18 janvier (accepté) |
-| 2 | R2 | Fermeture : départ le jour du début de fermeture | Accepté (fermeture incluse au début, exclue à la fin) | Vanille 27 fév→1 mars 2027 : accepté |
-| 3 | R2 | Fermeture : arrivée le jour de la réouverture | Accepté | Vanille 8→10 mars 2027 : accepté |
-| 4 | R9 | Email en majuscules avec espaces autour | Client identifié quand même | `FALY@exemple.mg` → 5 séjours terminés |
-| 5 | R10 | Égalité de pourcentage entre remises | Longue durée retenue | `choisir(10, 8)` → longue durée ; égalité testée |
-| 6 | R11 | Taxe sur 14 nuits | Seules les 7 premières nuits sont taxées | Exemple F : 28 000 Ar |
-| 7 | R12 | Arrivée dans moins de 7 jours | Net entier exigé en acompte | Exemple G : 2 340 000 Ar |
-| 8 | R15 | Deux réservations simultanées | La seconde est refusée | `concurrence.php` |
-
+| 1 | | | | |
 
 ## Table de décision de l'annulation
 
 | Jours avant l'arrivée | Hors haute saison | Haute saison |
 |---|---|---|
-| 14 ou plus (28 ou plus en HS) | 0 % | 0 % |
-| 7 à 13 (14 à 27 en HS) | 30 % | 30 % |
-| 2 à 6 (4 à 13 en HS) | 70 % | 70 % |
-| 0 ou 1 (0 à 3 en HS), ou arrivée dépassée | 100 % | 100 % |
+| | | |
 
 ## Réponses aux questions
 
@@ -57,23 +45,6 @@ Classes créées dans `src/` et rôle de chacune :
 
 2. accepter une arrivée le jour d'un départ est indispensable en hôtellerie : le client précédent libère le bungalow le matin, le suivant arrive l'après-midi
 
-3. Dans l'exemple C, la remise de fidélité (8 %) est **écartée** car elle est **non cumulable** avec la remise de longue durée (10 %) : on applique la plus forte (R10). Dans l'exemple E, elle est **non applicable** car au moins une nuit est de haute saison (R9) : le pourcentage de fidélité est 0 avant même de comparer.
-
-4. La taxe de séjour est de 2 000 Ar par adulte et par nuit, mais **seulement sur les 7 premières nuits** (R11). Pour 14 nuits et 2 adultes : 2 000 × 2 × 7 = 28 000 Ar (et non 2 000 × 2 × 14 = 56 000).
-
-5. Une arrivée le 14 juillet 2027 est en saison moyenne (coefficient 120) : les seuils normaux s'appliquent, 13 jours avant → 30 %. Une arrivée le 15 juillet 2027 est en haute saison (coefficient 150) : les seuils sont doublés, 13 jours avant tombe dans la tranche 4–13 → 70 %. Seule la nuit d'arrivée compte (R14).
-
-6. Supprimer la ligne ferait perdre l'historique des séjours (nécessaire pour R9, remise de fidélité) et les informations financières (pénalité, remboursement, acompte versé). La suppression logique (`statut = ANNULEE`) conserve ces données.
-
-7. Sans verrou : A vérifie (libre), B vérifie (libre), A insère, B insère → deux réservations. Avec `BEGIN IMMEDIATE` : A prend le verrou d'écriture dès le début ; B attend (ou reçoit `SQLITE_BUSY`) jusqu'au `COMMIT` de A ; quand B obtient le verrou, il relit la base et voit la réservation de A → refus.
-
-
 ## Bogue le plus instructif
 
 Cinq lignes : le symptôme, la cause, la correction.
-
-Symptôme : Ylang 10→14 janvier et 14→16 janvier étaient considérés comme chevauchants.
-Cause : condition SQL écrite avec `<=` au lieu de `<`.
-Correction : bornes strictes `arrivee < depart AND depart > arrivee`.
-Vérification : tableau des 4 cas + jeux d'essai Ylang 14→16 (refus) et 16→18 (accepté).
-Leçon : toujours tester les bornes avec un départ le jour d'une arrivée.
