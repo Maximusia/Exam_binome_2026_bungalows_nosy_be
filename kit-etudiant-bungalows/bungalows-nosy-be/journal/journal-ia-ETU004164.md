@@ -1,8 +1,8 @@
 # Journal d'usage de l'IA individuel
 
-**Nom et prénom :** NOM Prénom
-**Numéro étudiant :** ETU0000
-**Binôme avec :** NOM Prénom (ETU0000)
+**Nom et prénom :** D'ARVISENET Anjara Yrielle
+**Numéro étudiant :** ETU4164
+**Binôme avec :** TSARANDRO Hasinandrasana Nelly Mariano Maximusia (ETU4052)
 
 ## Règle
 
