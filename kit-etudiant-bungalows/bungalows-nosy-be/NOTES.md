@@ -1,15 +1,15 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
+**Binôme :** TSARANDRO Hasinandrasana Nelly Mariano Maximusia (A) et D'ARVISENET Anjara Yrielle (B)
 **Groupe / classe :**
 
 ## Répartition du travail
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 | Validation de la demande (R1, R3, R4) | Disponibilté (R2) |
+| 2 | Saisons, week-end, séjour minimal (R5 à R7) | Remises, taxe, acompte (R8 à R12) |
+| 3 | Annulation (R13, R14) | Réservétion sure (R9, R15) |
 
 ## Architecture choisie
 
@@ -29,7 +29,8 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
+1. La condition unique est: arrivee_existante < depart_demandé AND depart_existant > arrivee_demandée
+
 2. 
 
 ## Bogue le plus instructif
