@@ -7,13 +7,25 @@
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | Validation de la demande (R1, R3, R4) | Disponibilté (R2) |
+| 1 | Validation de la demande (R1, R3, R4) | Disponibilité (R2) |
 | 2 | Saisons, week-end, séjour minimal (R5 à R7) | Remises, taxe, acompte (R8 à R12) |
-| 3 | Annulation (R13, R14) | Réservétion sure (R9, R15) |
+| 3 | Annulation (R13, R14) | Réservation sûre (R15) |
 
 ## Architecture choisie
 
-Classes créées dans `src/` et rôle de chacune (une ligne par classe).
+Classes créées dans `src/` et rôle de chacune :
+
+| Classe | Rôle |
+|---|---|
+| `Base` | Ouvre la base SQLite et initialise le schéma et les données de démonstration. |
+| `Dates` | Valide et manipule les dates ainsi que les nuits d'un séjour. |
+| `Capacite` | Vérifie la capacité d'accueil (R3). |
+| `Sejour` | Vérifie la durée maximale et la présence d'au moins un adulte (R4). |
+| `Disponibilite` | Repère les chevauchements de réservations et les fermetures (R2). |
+| `Remise` | Calcule les remises de durée et de fidélité et choisit la plus forte (R8-R10). |
+| `Paiement` | Calcule la taxe de séjour et l'acompte (R11-R12). |
+| `CalculDevis` | Calcule le tarif nuit par nuit, le devis et applique R9 au client. |
+| `ReservationSecurisee` | Vérifie la disponibilité puis insère dans une transaction `BEGIN IMMEDIATE` (R15). |
 
 ## Cas limites repérés (au moins 5)
 

@@ -21,9 +21,10 @@ final class Disponibilite
         int $idBungalow,
         string $arrivee,
         string $depart,
-        ?int $ignorerId = null
+        ?int $ignorerId = null,
+        ?PDO $connexion = null
     ): ?string {
-        $db = Base::ouvrir();
+        $db = $connexion ?? Base::ouvrir();
 
         // 1) Réservations CONFIRMEE en conflit
         $sql = "SELECT COUNT(*) FROM reservation
