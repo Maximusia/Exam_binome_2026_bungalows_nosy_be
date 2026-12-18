@@ -31,7 +31,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 1. La condition unique est: arrivee_existante < depart_demandé AND depart_existant > arrivee_demandée
 
-2. 
+2. accepter une arrivée le jour d'un départ est indispensable en hôtellerie : le client précédent libère le bungalow le matin, le suivant arrive l'après-midi
 
 ## Bogue le plus instructif
 
