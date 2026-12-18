@@ -19,7 +19,7 @@ Messages de commit : une phrase courte en français, à l'infinitif ou au nom. E
 |---|---|---|---|---|---|---|
 | 0 | *(exemple)* 18/12 10h50 | 1 | Contrôle de capacité (R3) | `a1b2c3d` | Vanille 2/5 : refus | Oubli de l'arrondi supérieur, corrigé |
 | 1 | 18/12 13h06 | 1 | Disponibilite(R2) | 05ba395 |Ylang 14 → 16 janvier : occupé par Rasoa (14 → 16) → refus | aucune |
-| 2 | | | | | | |
+| 2 | 18/12 13h06, 14h40 | 2 | Remises, taxe, acompte (R8 à R12) | 3b4e808,d9c8c94 |Pour R8–R10 : Exemples C (10 % LD), E (aucune), D (8 % fid.), D2 (5 % fid.),Pour R9 (comptage) : Faly=5, Rakoto=2, inconnu=0, Faly MAJ/espaces=5,Pour R11–R12 : Taxe F=28000, D=30000, H=24000 ; acomptes A=184000, B=360000, D=259000, D2=267000, F=944000, G=2340000, H=519000 | aucune |
 | 3 | | | | | | |
 
 ## Relectures croisées
